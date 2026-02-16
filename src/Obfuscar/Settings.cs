@@ -2,17 +2,17 @@
 
 /// <copyright>
 /// Copyright (c) 2007 Ryan Williams <drcforbin@gmail.com>
-/// 
+///
 /// Permission is hereby granted, free of charge, to any person obtaining a copy
 /// of this software and associated documentation files (the "Software"), to deal
 /// in the Software without restriction, including without limitation the rights
 /// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 /// copies of the Software, and to permit persons to whom the Software is
 /// furnished to do so, subject to the following conditions:
-/// 
+///
 /// The above copyright notice and this permission notice shall be included in
 /// all copies or substantial portions of the Software.
-/// 
+///
 /// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 /// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 /// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -64,6 +64,8 @@ namespace Obfuscar
             RenameProperties = XmlConvert.ToBoolean(vars.GetValue("RenameProperties", "true"));
             KeepProperties = XmlConvert.ToBoolean(vars.GetValue("KeepProperties", "false"));
             RenameEvents = XmlConvert.ToBoolean(vars.GetValue("RenameEvents", "true"));
+            RenameParameters = XmlConvert.ToBoolean(vars.GetValue("RenameParameters", "false"));
+            RenameVariables = XmlConvert.ToBoolean(vars.GetValue("RenameVariables", "false"));
             KeepPublicApi = XmlConvert.ToBoolean(vars.GetValue("KeepPublicApi", "true"));
             HidePrivateApi = XmlConvert.ToBoolean(vars.GetValue("HidePrivateApi", "true"));
             ReuseNames = XmlConvert.ToBoolean(vars.GetValue("ReuseNames", "true"));
@@ -98,6 +100,10 @@ namespace Obfuscar
         public bool KeepProperties { get; }
 
         public bool RenameEvents { get; }
+
+        public bool RenameParameters { get; }
+
+        public bool RenameVariables { get; }
 
         public bool KeepPublicApi { get; }
 

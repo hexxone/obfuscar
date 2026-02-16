@@ -303,7 +303,7 @@ namespace Obfuscar
                                     }
                                     catch (Exception ex)
                                     {
-                                        LoggerService.Logger.LogDebug("Strong-name signing failed for {0}, using delay signing. Error: {1}", 
+                                        LoggerService.Logger.LogDebug("Strong-name signing failed for {0}, using delay signing. Error: {1}",
                                             info.Name, ex.Message);
                                         parameters.StrongNameKeyBlob = null;
                                         if (info.Definition.MainModule.Attributes.HasFlag(ModuleAttributes.StrongNameSigned))
@@ -329,7 +329,7 @@ namespace Obfuscar
                             else if (Project.KeyValue != null)
                             {
                                 // config file contains key container name.
-                                LoggerService.Logger.LogDebug("Signing assembly {0} using key container: {1}", 
+                                LoggerService.Logger.LogDebug("Signing assembly {0} using key container: {1}",
                                     info.Name, Project.KeyContainerName);
                                 writer.Write(info.Definition, outName, parameters);
                                 MsNetSigner.SignAssemblyFromKeyContainer(outName, Project.KeyContainerName);
@@ -569,7 +569,7 @@ namespace Obfuscar
                     string skip;
                     // rename the class parameters
                     if (info.ShouldSkip(new TypeKey(typeDef), Project.InheritMap, Project.Settings.KeepPublicApi,
-                        Project.Settings.HidePrivateApi, Project.Settings.MarkedOnly, 
+                        Project.Settings.HidePrivateApi, Project.Settings.MarkedOnly,
                         Project.Settings.SkipGenerated, out skip))
                         continue;
 
@@ -588,14 +588,29 @@ namespace Obfuscar
                 Project.Settings.HidePrivateApi, Project.Settings.MarkedOnly, out skip))
                 return;
 
-            foreach (ParameterDefinition param in method.Parameters)
-                if (param.CustomAttributes.Count == 0)
-                    param.Name = null;
-
             int index = 0;
+            if (Project.Settings.RenameParameters)
+            {
+                foreach (ParameterDefinition param in method.Parameters)
+                    if (param.CustomAttributes.Count == 0)
+                        param.Name = NameMaker.UniqueName(index++);
+            }
+            else
+            {
+                foreach (ParameterDefinition param in method.Parameters)
+                    if (param.CustomAttributes.Count == 0)
+                        param.Name = null;
+            }
+
             foreach (GenericParameter param in method.GenericParameters)
                 if (param.CustomAttributes.Count == 0)
                     param.Name = NameMaker.UniqueName(index++);
+
+            if (Project.Settings.RenameVariables && method.Body != null)
+            {
+                foreach (var variable in method.Body.Variables)
+                    variable.Name = NameMaker.UniqueName(index++);
+            }
         }
 
         /// <summary>
@@ -864,7 +879,7 @@ namespace Obfuscar
             TypeKey unrenamedTypeKey)
         {
             LoggerService.Logger.LogDebug("Renaming type {0} to {1}", oldTypeKey, newTypeKey);
-            
+
             // find references, rename them, then rename the type itself
             foreach (AssemblyInfo reference in info.ReferencedBy)
             {
@@ -1022,7 +1037,7 @@ namespace Obfuscar
             ObfuscatedThing m = Mapping.GetProperty(propKey);
 
             string skip;
-            // skip filtered props
+            // skip filtered fields
             if (info.ShouldSkip(propKey, Project.InheritMap, Project.Settings.KeepPublicApi,
                 Project.Settings.HidePrivateApi,
                 Project.Settings.MarkedOnly, out skip))
@@ -1443,7 +1458,7 @@ namespace Obfuscar
                 return;
             }
 
-            LoggerService.Logger.LogDebug("Method {0} is in group with {1} methods, external: {2}", 
+            LoggerService.Logger.LogDebug("Method {0} is in group with {1} methods, external: {2}",
                 methodKey, group.Methods.Count, group.External);
 
             string groupName = @group.Name;
@@ -1499,7 +1514,7 @@ namespace Obfuscar
                     "and all methods in the group should already be marked skipped.");
                 Mapping.UpdateMethod(methodKey, ObfuscationStatus.Skipped, skipRename);
 
-                LoggerService.Logger.LogDebug("Group {0} is already named but method {1} needs to be skipped", 
+                LoggerService.Logger.LogDebug("Group {0} is already named but method {1} needs to be skipped",
                     groupName, methodKey);
 
                 var message =
@@ -1751,7 +1766,7 @@ namespace Obfuscar
         /// - A static constructor to initialize the data
         /// - Per-string accessor methods that decode on first access
         /// - A caching mechanism to avoid repeated decoding
-        /// 
+        ///
         /// Each ldstr instruction is replaced with a call to the corresponding accessor method.
         /// </remarks>
         private class StringSqueeze

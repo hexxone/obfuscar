@@ -74,6 +74,7 @@
     <Compile Include="WildcardTests.cs" />
     <Compile Include="WpfToolkitTests.cs" />
     <Compile Include="ObfuscationAttributeTests.cs" />
+    <Compile Include="ComplexRenamingTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
